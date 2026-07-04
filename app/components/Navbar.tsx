@@ -19,7 +19,11 @@ export default function Navbar() {
     <nav className="border-b p-4">
       <div className="flex gap-6 items-center">
         <Link href="/">Home</Link>
-	
+
+        <Link href="/explore">
+          Explore
+        </Link>
+
 	<Link href="/dashboard">
 	Dashboard
 	</Link>

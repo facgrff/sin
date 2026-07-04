@@ -7,11 +7,7 @@ export async function GET() {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
-  console.log("========== AGENTS GET ==========");
-  console.log("TOKEN EXISTS:", !!token);
-
   if (!token) {
-    console.log("NO TOKEN");
     return NextResponse.json([]);
   }
 
@@ -19,11 +15,7 @@ export async function GET() {
 
   try {
     payload = verifyToken(token);
-
-    console.log("PAYLOAD:", payload);
-  } catch (error) {
-    console.log("TOKEN ERROR:", error);
-
+  } catch {
     return NextResponse.json([]);
   }
 
@@ -35,9 +27,6 @@ export async function GET() {
       createdAt: "desc",
     },
   });
-
-  console.log("USER ID:", payload.userId);
-  console.log("AGENTS FOUND:", agents.length);
 
   return NextResponse.json(agents);
 }
@@ -67,7 +56,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
 
-    const { name, description, systemPrompt } = body;
+    const { name, description, systemPrompt, avatar, tags, isPublic } = body;
 
     if (!name || !description || !systemPrompt) {
       return NextResponse.json(
@@ -76,12 +65,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const cleanTags: string[] = Array.isArray(tags)
+      ? tags
+          .map((t: unknown) => String(t).trim())
+          .filter((t: string) => t.length > 0)
+          .slice(0, 10)
+      : [];
+
     const agent = await prisma.agent.create({
       data: {
         ownerId: payload.userId,
         name,
         description,
         systemPrompt,
+        avatar: avatar || null,
+        tags: cleanTags,
+        isPublic: Boolean(isPublic),
       },
     });
 

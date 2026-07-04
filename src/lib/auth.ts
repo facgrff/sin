@@ -1,8 +1,9 @@
 import { cookies } from "next/headers";
 import { verifyToken } from "./jwt";
 
-export function getUserId() {
-  const token = cookies().get("token")?.value;
+export async function getUserId() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
 
   if (!token) return null;
 
